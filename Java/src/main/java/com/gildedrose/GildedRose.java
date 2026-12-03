@@ -18,15 +18,13 @@ class GildedRose {
 
     public void updateQuality() {
         for (Item item : items) {
-            updateItem(item);
+            if (!isSulfuras(item)) {
+                updateSellInAndQuality(item);
+            }
         }
     }
 
-    private void updateItem(Item item) {
-        if (isSulfuras(item)) {
-            return;
-        }
-
+    private void updateSellInAndQuality(Item item) {
         updateQualityBeforeSellInDecreases(item);
         decreaseSellIn(item);
 
@@ -39,13 +37,13 @@ class GildedRose {
         if (isAgedBrie(item)) {
             increaseQuality(item);
         } else if (isBackstagePass(item)) {
-            updateBackstagePassQuality(item);
+            increaseBackstagePassQuality(item);
         } else {
             decreaseQuality(item);
         }
     }
 
-    private void updateBackstagePassQuality(Item item) {
+    private void increaseBackstagePassQuality(Item item) {
         increaseQuality(item);
         if (item.sellIn < BACKSTAGE_PASS_SELL_IN_THRESHOLD_FOR_DOUBLE_INCREASE) {
             increaseQuality(item);
