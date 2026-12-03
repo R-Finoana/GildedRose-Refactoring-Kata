@@ -10,7 +10,7 @@ class GildedRose {
     private static final int BACKSTAGE_PASS_SELL_IN_THRESHOLD_FOR_DOUBLE_INCREASE = 11;
     private static final int BACKSTAGE_PASS_SELL_IN_THRESHOLD_FOR_TRIPLE_INCREASE = 6;
 
-    Item[] items;
+    final Item[] items;
 
     public GildedRose(Item[] items) {
         this.items = items;
