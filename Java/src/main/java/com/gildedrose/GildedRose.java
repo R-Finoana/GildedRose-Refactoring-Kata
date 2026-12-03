@@ -7,9 +7,7 @@ class GildedRose {
 
     private static final int MAXIMUM_QUALITY = 50;
     private static final int MINIMUM_QUALITY = 0;
-    // Backstage pass quality increases by 2 when there are 10 days or less left (sellIn < 11)
     private static final int BACKSTAGE_PASS_SELL_IN_THRESHOLD_FOR_DOUBLE_INCREASE = 11;
-    // Backstage pass quality increases by 3 when there are 5 days or less left (sellIn < 6)
     private static final int BACKSTAGE_PASS_SELL_IN_THRESHOLD_FOR_TRIPLE_INCREASE = 6;
 
     Item[] items;
@@ -20,58 +18,86 @@ class GildedRose {
 
     public void updateQuality() {
         for (Item item : items) {
-            boolean isAgedBrie = item.name.equals(AGED_BRIE);
-            boolean isBackstagePass = item.name.equals(BACKSTAGE_PASS);
-            boolean isSulfuras = item.name.equals(SULFURAS);
-
-            if (!isAgedBrie && !isBackstagePass) {
-                if (item.quality > MINIMUM_QUALITY) {
-                    if (!isSulfuras) {
-                        item.quality = item.quality - 1;
-                    }
-                }
-            } else {
-                if (item.quality < MAXIMUM_QUALITY) {
-                    item.quality = item.quality + 1;
-
-                    if (isBackstagePass) {
-                        if (item.sellIn < BACKSTAGE_PASS_SELL_IN_THRESHOLD_FOR_DOUBLE_INCREASE) {
-                            if (item.quality < MAXIMUM_QUALITY) {
-                                item.quality = item.quality + 1;
-                            }
-                        }
-
-                        if (item.sellIn < BACKSTAGE_PASS_SELL_IN_THRESHOLD_FOR_TRIPLE_INCREASE) {
-                            if (item.quality < MAXIMUM_QUALITY) {
-                                item.quality = item.quality + 1;
-                            }
-                        }
-                    }
-                }
-            }
-
-            if (!isSulfuras) {
-                item.sellIn = item.sellIn - 1;
-            }
-
-            boolean isExpired = item.sellIn < 0;
-            if (isExpired) {
-                if (!isAgedBrie) {
-                    if (!isBackstagePass) {
-                        if (item.quality > MINIMUM_QUALITY) {
-                            if (!isSulfuras) {
-                                item.quality = item.quality - 1;
-                            }
-                        }
-                    } else {
-                        item.quality = 0;
-                    }
-                } else {
-                    if (item.quality < MAXIMUM_QUALITY) {
-                        item.quality = item.quality + 1;
-                    }
-                }
-            }
+            updateItem(item);
         }
+    }
+
+    private void updateItem(Item item) {
+        if (isSulfuras(item)) {
+            return;
+        }
+
+        updateQualityBeforeSellInDecreases(item);
+        decreaseSellIn(item);
+
+        if (isExpired(item)) {
+            updateQualityAfterExpiration(item);
+        }
+    }
+
+    private void updateQualityBeforeSellInDecreases(Item item) {
+        if (isAgedBrie(item)) {
+            increaseQuality(item);
+        } else if (isBackstagePass(item)) {
+            updateBackstagePassQuality(item);
+        } else {
+            decreaseQuality(item);
+        }
+    }
+
+    private void updateBackstagePassQuality(Item item) {
+        increaseQuality(item);
+        if (item.sellIn < BACKSTAGE_PASS_SELL_IN_THRESHOLD_FOR_DOUBLE_INCREASE) {
+            increaseQuality(item);
+        }
+        if (item.sellIn < BACKSTAGE_PASS_SELL_IN_THRESHOLD_FOR_TRIPLE_INCREASE) {
+            increaseQuality(item);
+        }
+    }
+
+    private void updateQualityAfterExpiration(Item item) {
+        if (isAgedBrie(item)) {
+            increaseQuality(item);
+        } else if (isBackstagePass(item)) {
+            dropQualityToZero(item);
+        } else {
+            decreaseQuality(item);
+        }
+    }
+
+    private void decreaseSellIn(Item item) {
+        item.sellIn = item.sellIn - 1;
+    }
+
+    private void increaseQuality(Item item) {
+        if (item.quality < MAXIMUM_QUALITY) {
+            item.quality = item.quality + 1;
+        }
+    }
+
+    private void decreaseQuality(Item item) {
+        if (item.quality > MINIMUM_QUALITY) {
+            item.quality = item.quality - 1;
+        }
+    }
+
+    private void dropQualityToZero(Item item) {
+        item.quality = MINIMUM_QUALITY;
+    }
+
+    private boolean isExpired(Item item) {
+        return item.sellIn < 0;
+    }
+
+    private boolean isAgedBrie(Item item) {
+        return item.name.equals(AGED_BRIE);
+    }
+
+    private boolean isBackstagePass(Item item) {
+        return item.name.equals(BACKSTAGE_PASS);
+    }
+
+    private boolean isSulfuras(Item item) {
+        return item.name.equals(SULFURAS);
     }
 }
