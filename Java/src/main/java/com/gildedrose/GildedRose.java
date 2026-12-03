@@ -25,25 +25,24 @@ class GildedRose {
     }
 
     private void updateSellInAndQuality(Item item) {
-        updateQualityBeforeSellInDecreases(item);
-        decreaseSellIn(item);
-
-        if (isExpired(item)) {
-            updateQualityAfterExpiration(item);
-        }
-    }
-
-    private void updateQualityBeforeSellInDecreases(Item item) {
         if (isAgedBrie(item)) {
-            increaseQuality(item);
+            updateAgedBrie(item);
         } else if (isBackstagePass(item)) {
-            increaseBackstagePassQuality(item);
+            updateBackstagePass(item);
         } else {
-            decreaseQuality(item);
+            updateNormalItem(item);
         }
     }
 
-    private void increaseBackstagePassQuality(Item item) {
+    private void updateAgedBrie(Item item) {
+        increaseQuality(item);
+        decreaseSellIn(item);
+        if (isExpired(item)) {
+            increaseQuality(item);
+        }
+    }
+
+    private void updateBackstagePass(Item item) {
         increaseQuality(item);
         if (item.sellIn < BACKSTAGE_PASS_SELL_IN_THRESHOLD_FOR_DOUBLE_INCREASE) {
             increaseQuality(item);
@@ -51,14 +50,16 @@ class GildedRose {
         if (item.sellIn < BACKSTAGE_PASS_SELL_IN_THRESHOLD_FOR_TRIPLE_INCREASE) {
             increaseQuality(item);
         }
+        decreaseSellIn(item);
+        if (isExpired(item)) {
+            dropQualityToZero(item);
+        }
     }
 
-    private void updateQualityAfterExpiration(Item item) {
-        if (isAgedBrie(item)) {
-            increaseQuality(item);
-        } else if (isBackstagePass(item)) {
-            dropQualityToZero(item);
-        } else {
+    private void updateNormalItem(Item item) {
+        decreaseQuality(item);
+        decreaseSellIn(item);
+        if (isExpired(item)) {
             decreaseQuality(item);
         }
     }
